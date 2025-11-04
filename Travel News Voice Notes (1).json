@@ -1,0 +1,317 @@
+{
+  "name": "Travel News Voice Notes",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -336,
+        16
+      ],
+      "id": "002eabe1-4704-45a5-a019-45bd47311026",
+      "name": "Schedule Trigger",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "url": "https://feeds.feedburner.com/breakingtravelnews",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -112,
+        -80
+      ],
+      "id": "f28f5360-ccbe-4341-9e7a-d281938e88aa",
+      "name": "Breaking Travel News"
+    },
+    {
+      "parameters": {
+        "url": "https://skift.com/feed/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -112,
+        112
+      ],
+      "id": "1d59f45d-c902-463c-a459-dd07713d5a08",
+      "name": "Skift"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "16HQeIrpTKL6zJLVmq2NfKxm82edLcc4ebO_hkpRdYaU",
+          "mode": "list",
+          "cachedResultName": "n8n",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/16HQeIrpTKL6zJLVmq2NfKxm82edLcc4ebO_hkpRdYaU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/16HQeIrpTKL6zJLVmq2NfKxm82edLcc4ebO_hkpRdYaU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Content": "={{ $json.content }}"
+          },
+          "matchingColumns": [
+            "Content"
+          ],
+          "schema": [
+            {
+              "id": "Content",
+              "displayName": "Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        112,
+        16
+      ],
+      "id": "cca6f23c-1ff1-48d6-85f6-2802d2668d87",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CGp8EdWCNHYIaLMM",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        416,
+        240
+      ],
+      "id": "805c492b-8fc9-46f6-a0bc-c20aaeeeea64",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "60Yy71sKuXAaAyso",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.Content }}",
+        "options": {
+          "systemMessage": "You are a helpful assistant. Summarize the following newsletter content for a short speech."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        336,
+        16
+      ],
+      "id": "08408c7c-53c8-488b-b9f1-09b6d499ece5",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "resource": "speech",
+        "voice": {
+          "__rl": true,
+          "value": "21m00Tcm4TlvDq8ikWAM",
+          "mode": "list",
+          "cachedResultName": "Rachel"
+        },
+        "text": "={{ $json.output }}",
+        "additionalOptions": {},
+        "requestOptions": {}
+      },
+      "type": "@elevenlabs/n8n-nodes-elevenlabs.elevenLabs",
+      "typeVersion": 1,
+      "position": [
+        688,
+        16
+      ],
+      "id": "74fcd49b-f5fb-4526-888f-fe68b50bd41a",
+      "name": "Convert text to speech",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "retryOnFail": false,
+      "notesInFlow": false,
+      "credentials": {
+        "elevenLabsApi": {
+          "id": "mrKxU2bPUITGywN9",
+          "name": "ElevenLabs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "file",
+        "options": {
+          "channelId": "C09NY0EQYRY",
+          "fileName": "News Todays"
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        912,
+        16
+      ],
+      "id": "b36d698c-36e8-43a2-80d9-848b2aecc885",
+      "name": "Upload a file",
+      "webhookId": "e0616fd8-7c73-4f02-ba49-72d83ee888a3",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "yxxhvP8D0gKdRjQx",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Automated travel news Audio Digest\n\n1.Schedule Trigger: \"Runs daily at 8 AM (customizable)\"\n\n2. Breaking Travel News (RSS): \"Fetches latest articles from BTN feed\" and Skift (RSS): \"Pulls fresh travel industry news\"\n\n3. Append row in sheet: \"Stores all 20 news items in Google Sheets for records\"\n\n4. AI Agent: \"Summarizes 20 articles into spoken-style briefing using Groq\"\n\n5. Groq Chat Model: \"Powers AI summarization (free tier available)\"\n\n6. Convert text to speech: \"Transforms summary into audio via ElevenLabs TTS\"\n\n7. Upload a file (Slack): \"Delivers audio briefing as Slack attachment\"",
+        "height": 464,
+        "width": 464,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -864,
+        -208
+      ],
+      "typeVersion": 1,
+      "id": "6a7b9406-d20c-4b6b-9f50-0827e4bff0ac",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Breaking Travel News",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Skift",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Breaking Travel News": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skift": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Convert text to speech",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert text to speech": {
+      "main": [
+        [
+          {
+            "node": "Upload a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "78ea7088-d11d-41ee-86bd-54495fcfed69",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0bbd30776ee7549eadc35226da06f1caffc592a9052f5566bf6259fc5472223d"
+  },
+  "id": "9uLOuFW80xhHMdBt",
+  "tags": []
+}
